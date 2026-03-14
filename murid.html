@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJKC Nan Hwa (JBC9013) - Protokol PDP Fasa 4 (Disemak & Disahkan)</title>
+    <style>
+        :root {
+            --bg-body: #f3f4f6; --bg-panel: #ffffff; --primary: #1e3a8a; --primary-hover: #1e40af;
+            --secondary: #d97706; --secondary-hover: #b45309; --text-main: #1f2937; --text-muted: #6b7280;
+            --border-color: #e5e7eb; --success: #059669; --danger: #dc2626; --date-hl: #fca311;
+            --focus-ring: #ffb703; --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-doc: "Arial", sans-serif; --font-stamp: "Times New Roman", Times, serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-ui); line-height: 1.6; padding-bottom: 60px; }
+        *:focus-visible { outline: 4px solid var(--focus-ring); outline-offset: 2px; }
+        
+        header { background-color: var(--primary); color: #ffffff; padding: 30px 20px; text-align: center; border-bottom: 5px solid var(--secondary); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 5px; }
+        h2 { font-size: 1.1rem; font-weight: 400; color: #93c5fd; margin-bottom: 20px; }
+        .schedule-banner { background-color: #fef3c7; color: #92400e; border: 2px solid #f59e0b; display: inline-block; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; }
+        
+        .controls { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .btn { background-color: #ffffff; color: var(--primary); border: 1px solid var(--border-color); padding: 10px 20px; font-size: 0.95rem; font-weight: 700; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .btn:hover { background-color: #f8fafc; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-alert { background-color: var(--danger); color: #fff; border: none; }
+        .btn-alert:hover { background-color: #b91c1c; }
+        
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px; }
+        .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 40px; }
+        .section-header h3 { font-size: 1.5rem; color: var(--primary); font-weight: 800; text-transform: uppercase; }
+        .section-icon { font-size: 1.8rem; }
+        
+        .proof-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 30px; }
+        .proof-card { background: #eff6ff; border-left: 5px solid #3b82f6; padding: 20px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .proof-title { font-weight: 800; color: #1e3a8a; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .proof-text { font-size: 0.95rem; color: #374151; margin-bottom: 8px; }
+        .proof-rule { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; font-weight: 700; border: 1px solid #fca5a5; }
+
+        .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .hw-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .hw-image { width: 100%; height: 160px; object-fit: contain; margin-bottom: 15px; }
+        .hw-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+        .hw-spec { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 15px; }
+        .hw-qty { font-size: 1.3rem; font-weight: 800; color: var(--success); }
+
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .role-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: all 0.2s ease; position: relative; overflow: hidden; }
+        .role-card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background-color: var(--primary); }
+        .role-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .role-card:hover::before { background-color: var(--secondary); }
+        .role-icon-lg { font-size: 3rem; margin-bottom: 15px; }
+        .role-title { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+        .role-desc { font-size: 0.9rem; color: var(--text-muted); }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 20px; background: #e5e7eb; color: var(--text-main); font-weight: 700; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; }
+        .tab-btn.active { background: var(--primary); color: #fff; }
+        .tab-btn.special { background: #e0f2fe; color: #1e3a8a; border: 1px solid #bfdbfe; }
+        .tab-btn.special.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .document-wrapper { background: #cbd5e1; padding: 40px 20px; border-radius: 10px; overflow-x: auto; display: flex; justify-content: center; }
+        .a4-page { background: var(--bg-panel); color: #000; width: 210mm; min-height: 297mm; padding: 20mm; box-shadow: 0 10px 25px rgba(0,0,0,0.15); font-family: var(--font-doc); position: relative; }
+        .doc-header-text { text-align: center; margin-bottom: 20px; font-size: 11px; font-weight: bold; line-height: 1.4; }
+        .doc-title-main { text-align: center; font-size: 16px; font-weight: bold; text-decoration: underline; margin: 25px 0; }
+        .doc-meta-table { width: 100%; font-size: 12px; margin-bottom: 20px; }
+        .doc-meta-table td { padding: 4px; vertical-align: top; }
+        .doc-grid-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 11px; }
+        .doc-grid-table th, .doc-grid-table td { border: 1px solid #000; padding: 8px; text-align: center; }
+        .doc-grid-table th { background: #f3f4f6; font-weight: bold; }
+        .doc-signs { display: flex; justify-content: space-between; margin-top: 30px; font-size: 11px; gap: 15px; }
+        .sign-box { border: 1px solid #000; padding: 15px; width: 32%; border-radius: 4px; position: relative; min-height: 190px; }
+        .sign-line { border-bottom: 1px dashed #000; margin-bottom: 10px; height: 10px; }
+
+        .stamp-blue { color: #1d4ed8; border: 2px solid #1d4ed8; padding: 4px 8px; display: inline-block; font-family: var(--font-stamp); font-size: 10px; font-weight: bold; text-align: center; transform: rotate(-2deg); background: rgba(29, 78, 216, 0.03); margin-top: 5px; }
+        .stamp-purple { color: #6b21a8; border: 2px solid #6b21a8; padding: 4px 8px; display: inline-block; font-family: var(--font-stamp); font-size: 10px; font-weight: bold; text-align: center; transform: rotate(1deg); background: rgba(107, 33, 168, 0.03); margin-top: 5px; }
+        .stamp-round { width: 65px; height: 65px; border: 2px solid #6b21a8; border-radius: 50%; color: #6b21a8; text-align: center; font-size: 8px; font-family: var(--font-stamp); font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; transform: rotate(-4deg); position: absolute; right: 5px; bottom: 50px; background: rgba(255,255,255,0.8); z-index:3;}
+        .stamp-round-inner { width: 55px; height: 55px; border: 1px solid #6b21a8; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+        .stamp-red { color: #b91c1c; border: 2px solid #b91c1c; padding: 4px; font-family: var(--font-stamp); font-size: 10px; font-weight: bold; transform: rotate(-3deg); display: inline-block; }
+        .signature-scribble { font-family: "Brush Script MT", cursive; font-size: 24px; color: #000; position: absolute; top: 45px; left: 20px; transform: rotate(-15deg); z-index: 2; opacity: 0.8; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; padding: 20px; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--bg-panel); width: 100%; max-width: 800px; max-height: 90vh; border-radius: 12px; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 25px 50px rgba(0,0,0,0.25); display: flex; flex-direction: column; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-header { padding: 20px 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top:0; background: #fff; z-index: 10;}
+        .modal-title { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px;}
+        .modal-body { padding: 30px; }
+        .w1h-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; display: flex; gap: 15px; align-items: flex-start; margin-bottom: 12px;}
+        .w1h-badge { background: var(--primary); color: white; font-weight: 800; font-size: 0.9rem; padding: 6px 12px; border-radius: 6px; min-width: 80px; text-align: center; letter-spacing: 0.5px; text-transform: uppercase;}
+        .w1h-text { font-size: 1.05rem; color: var(--text-main); flex: 1; }
+        .hl-red { color: #b91c1c; font-weight: 700; background: #fee2e2; padding: 2px 6px; border-radius: 4px;}
+        .hl-green { color: #047857; font-weight: 700; background: #d1fae5; padding: 2px 6px; border-radius: 4px;}
+        .hl-date { color: #92400e; font-weight: 700; background: #fef3c7; padding: 2px 6px; border-radius: 4px;}
+        
+        @media print {
+            @page { margin: 20mm; }
+            body.print-surat-mode header, 
+            body.print-surat-mode .controls, 
+            body.print-surat-mode .section-header, 
+            body.print-surat-mode .proof-grid, 
+            body.print-surat-mode .hw-grid, 
+            body.print-surat-mode .role-grid, 
+            body.print-surat-mode .tabs, 
+            body.print-surat-mode #tab-sap, 
+            body.print-surat-mode #tab-spp, 
+            body.print-surat-mode #tab-fat, 
+            body.print-surat-mode #tab-label,
+            body.print-surat-mode .print-btn-container {
+                display: none !important;
+            }
+            body.print-surat-mode { background: #fff; padding: 0; color: #000; }
+            body.print-surat-mode .container { margin: 0; padding: 0; max-width: none; }
+            body.print-surat-mode .tab-content { display: block !important; opacity: 1; animation: none; }
+            body.print-surat-mode .document-wrapper { background: none; padding: 0; overflow: visible; display: block; border-radius: 0; }
+            body.print-surat-mode .a4-page { box-shadow: none; width: 100%; min-height: auto; padding: 0; margin: 0; background: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SJKC Nan Hwa (JBC9013)</h1>
+        <h2>Protokol Pelaksanaan Rasmi: PDP Fasa 4 Zon 4 Johor (Disemak Mengikut Ketetapan KPM)</h2>
+        <div class="schedule-banner">
+            📅 TARIKH HANTARAN: 21 APRIL 2026 (SELASA) @ 8:00 PAGI<br>
+            🚚 HARI KE-4 (D4) | LALUAN JOHOR | PASUKAN WAFI
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="toggleAudio()" id="audio-toggle">🔊 Kesan Bunyi: ON</button>
+            <button class="btn btn-alert" onclick="playAlert()">🚨 PERATURAN KRITIKAL</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- BUKTI SAHIH -->
+        <div class="section-header"><span class="section-icon">🔍</span><h3>Penjelasan Teliti & Bukti Sahih (SOP ETD Makmur & KPM)</h3></div>
+        <div class="proof-grid">
+            <div class="proof-card">
+                <div class="proof-title">✔️ Peraturan 1: Syarat Ketat Cop Rasmi (SAP & SPP)</div>
+                <div class="proof-text">Berdasarkan Slaid Taklimat JPN dan Syarikat: <em>"Cop rasmi merujuk kepada cop bulat sekolah. Cop bulat mesti ada."</em> Pen dakwat hitam WAJIB digunakan untuk semua tandatangan pengesahan.</div>
+                <div class="proof-rule">ARAHAN KETAT: Tandatangan + Cop Nama/Jawatan + COP BULAT SEKOLAH bagi Item 5 dan 6.</div>
+            </div>
+            <div class="proof-card">
+                <div class="proof-title">✔️ Peraturan 2: Syarat Pegawai Penerima (SAP Item 5)</div>
+                <div class="proof-text">Slaid Taklimat ETD Makmur (muka surat 10) menegaskan dengan jelas bagi Borang SAP: <strong>"Penerima adalah Guru ICT atau Guru lain... PO / PT / PTIS tidak dibenarkan"</strong>. SAP Item 5 WAJIB ditandatangani oleh Guru ICT (Ong Yi Rong) atau Guru Akademik bagi mengelakkan penolakan dokumen.</div>
+            </div>
+            <div class="proof-card">
+                <div class="proof-title">✔️ Peraturan 3: Kelayakan PTIS dan Pengujian (FAT)</div>
+                <div class="proof-text">Berdasarkan Direktori Rasmi, En. <strong>Mohammad Helmi bin Abdul Moin</strong> adalah Pegawai Teknik / PTIS bagi JBC9013. Beliau bertanggungjawab menandatangani borang pengujian FAT (Final Acceptance Test) mengikut SLA yang digariskan.</div>
+            </div>
+        </div>
+        
+        <!-- PERKAKASAN -->
+        <div class="section-header"><span class="section-icon">📦</span><h3>Agihan Perkakasan Rasmi JBC9013 (SJKC Nan Hwa)</h3></div>
+        <div class="hw-grid">
+            <div class="hw-card">
+                <img src="https://i.postimg.cc/BnQcyBDk/w90_Rainbowcake_14_highlights_banner_resolution_module.webp" alt="HP ProBook 4 G1i 14" class="hw-image">
+                <div class="hw-title">HP ProBook 4 G1i 14</div>
+                <div class="hw-spec">Intel Core Ultra 5 225U (AI)<br>8GB DDR5 5600MHz<br>512GB PCIe NVMe SSD<br>Win 11 Pro STF + Kaspersky</div>
+                <div class="hw-qty">20 Unit</div>
+            </div>
+            <div class="hw-card">
+                <img src="https://i.postimg.cc/sgD98472/sg_11134201_23010_5eknsygk4bmv3063c3a6c883485_1.jpg" alt="Canon Maxify GX3070" class="hw-image">
+                <div class="hw-title">Canon Maxify GX3070</div>
+                <div class="hw-spec">Pencetak Warna (Dakwat Cecair)<br>2 Set Dakwat Tulen (GI-76)<br>Hanya untuk PdP di Makmal</div>
+                <div class="hw-qty">1 Unit</div>
+            </div>
+            <div class="hw-card">
+                <img src="https://i.postimg.cc/T3YqSJgG/U50_3.jpg" alt="Epson EB-W50" class="hw-image">
+                <div class="hw-title">Epson EB-W50</div>
+                <div class="hw-spec">Teknologi 3LCD<br>Kecerahan 3800 ANSI Lumens<br>Dipasang di lokasi bersesuaian</div>
+                <div class="hw-qty">1 Unit</div>
+            </div>
+            <div class="hw-card">
+                <img src="https://i.postimg.cc/x1Ty73Mk/ET9_0003_Group_2_scaled.jpg" alt="Kinetic KCC30" class="hw-image">
+                <div class="hw-title">Kinetic KCC30</div>
+                <div class="hw-spec">Troli Pengecas 33-Petak<br>Boleh dikunci (1 Master Key)<br>Keluli Bersalut Serbuk</div>
+                <div class="hw-qty">1 Unit</div>
+            </div>
+        </div>
+
+        <!-- PERANAN -->
+        <div class="section-header"><span class="section-icon">👥</span><h3>Protokol Spesifik Mengikut Peranan JBC9013</h3></div>
+        <div class="role-grid" id="role-grid"></div>
+
+        <!-- BORANG -->
+        <div class="section-header" style="margin-top: 20px;"><span class="section-icon">📄</span><h3>Dokumen Rasmi (Untuk 21 April 2026)</h3></div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('tab-sap', this)">1. SAP (Penerimaan)</button>
+            <button class="tab-btn" onclick="showTab('tab-spp', this)">2. SPP (Pentauliahan)</button>
+            <button class="tab-btn" onclick="showTab('tab-fat', this)">3. FAT (Ujian PTIS)</button>
+            <button class="tab-btn" onclick="showTab('tab-label', this)">4. Label Pelekat</button>
+            <button class="tab-btn special" onclick="showTab('tab-surat', this)">✉️ Surat Perwakilan Kuasa</button>
+        </div>
+
+        <!-- 1. SAP -->
+        <div id="tab-sap" class="tab-content active">
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="position:absolute; top: 10mm; left: 10mm; font-weight:bold; font-size:14px;">SULIT</div>
+                    <div style="position:absolute; bottom: 10mm; right: 10mm; font-weight:bold; font-size:14px;">SULIT</div>
+                    <div class="doc-header-text">[FTA(CPTPP)] [HIJAU] PERKHIDMATAN SEWAAN KOMPUTER RIBA, PENCETAK BERWARNA MULTIFUNGSI, PROJEKTOR DAN<br>CHARGING CART SECARA SEWA GUNA (LEASE TO USE) UNTUK KEPERLUAN PENGAJARAN DAN PEMBELAJARAN (PDP) DI<br>MAKMAL KOMPUTER SEKOLAH KEMENTERIAN PENDIDIKAN MALAYSIA (KPM) FASA 4 BAGI TEMPOH 65 BULAN<br>(ZON 4: MELAKA & JOHOR)
+                    </div>
+                    <div class="doc-title-main">SIJIL AKUAN PENERIMAAN (SAP)<br><span style="font-size:12px; font-weight:normal; text-decoration:none;">(Untuk diisi setelah peralatan/ perkhidmatan disemak)</span></div>
+                    <table class="doc-meta-table">
+                        <tr>
+                            <td style="width: 20%;">Nama & Alamat<br>Sekolah</td><td style="width: 35%;">: SJK(C) NAN HWA<br>&nbsp;&nbsp;BUKIT KANGKAR<br>&nbsp;&nbsp;84400 SUNGAI MATI</td>
+                            <td style="width: 20%;">Nama dan Alamat<br>Syarikat</td><td style="width: 25%;">: ETD MAKMUR (M) SDN BHD<br>&nbsp;&nbsp;LOT NO.4, JALAN P/13 KAWASAN PERINDUSTRIAN<br>&nbsp;&nbsp;MIEL BANGI PHASE 5 SECTION 10, 43650<br>&nbsp;&nbsp;BANDAR BARU BANGI, SELANGOR</td>
+                        </tr>
+                        <tr><td>Kod Sekolah</td><td>: <strong>JBC9013</strong></td><td>No. Kontrak</td><td>: CT250000000033030</td></tr>
+                    </table>
+                    
+                    <table class="doc-grid-table">
+                        <tr><th>Bil.</th><th>Nama Peralatan</th><th>Jenama dan Model</th><th>Kuantiti (Set)</th><th>Catatan*</th></tr>
+                        <tr><td>1</td><td>Komputer Riba</td><td>HP ProBook 4 G1i 14</td><td>20</td><td rowspan="4" style="vertical-align:middle;">Seperti di lampiran</td></tr>
+                        <tr><td>2</td><td>Pencetak</td><td>Canon Maxify GX3070</td><td>1</td></tr>
+                        <tr><td>3</td><td>Projektor</td><td>Epson EB-W50</td><td>1</td></tr>
+                        <tr><td>4</td><td>Charging Cart</td><td>Kinetic KCC30</td><td>1</td></tr>
+                        <tr><td>5</td><td>Dakwat Pencetak</td><td>Canon GI-76</td><td>2 Set</td><td>8 Botol (2 Cyan, 2 Magenta, 2 Yellow, 2 Black)</td></tr>
+                    </table>
+                    
+                    <div style="font-size:10px; margin-top:15px; display:flex; justify-content:space-between;">
+                        <div style="width: 45%;">
+                            <p style="text-decoration:underline; font-weight:bold;">PERINGATAN</p>
+                            <p>1. Sijil Akuan Penerimaan (SAP) hendaklah disediakan dalam 3 salinan asal untuk edaran berikut:<br>
+                            &nbsp;&nbsp;&nbsp;a. 1 salinan asal kepada Kontraktor<br>
+                            &nbsp;&nbsp;&nbsp;b. 1 salinan asal kepada Unit Kewangan, BPM<br>
+                            &nbsp;&nbsp;&nbsp;c. 1 salinan asal kepada Agensi Penerima</p>
+                        </div>
+                        <div style="width: 30%;">
+                            <p>Saya mengaku bahawa peralatan yang tersebut di atas telah diterima dan disemak betul.</p>
+                        </div>
+                        <div style="width: 20%;">
+                            <p>Disahkan Oleh :</p>
+                        </div>
+                    </div>
+
+                    <div class="doc-signs">
+                        <div class="sign-box">
+                            <p>(Tandatangan Wakil Syarikat)</p>
+                            <div class="signature-scribble">Wafi</div>
+                            <div class="stamp-blue" style="border-color:#b91c1c; color:#b91c1c; position:absolute; top:70px;">ETD MAKMUR (M) SDN BHD<br>PASUKAN WAFI</div>
+                            <div style="position:absolute; bottom:15px; left:15px;">
+                                <div class="sign-line" style="width: 150px;"></div>
+                                <p>Nama: <strong>WAFI</strong></p>
+                                <p>Jawatan: Juruteknik Syarikat</p>
+                                <p>Tarikh: <strong>21 APRIL 2026</strong></p>
+                            </div>
+                        </div>
+                        <div class="sign-box">
+                            <p>(Tandatangan Pegawai Penerima)</p>
+                            <div class="signature-scribble" style="font-size:20px; top:60px;">Ong Yi Rong</div>
+                            <div class="stamp-blue" style="position:absolute; top:40px; right:10px;">ONG YI RONG<br>GURU ICT<br>SJK(C) NAN HWA</div>
+                            <div class="stamp-round" style="right:-20px; top:70px;"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                            <div style="position:absolute; bottom:15px; left:15px;">
+                                <div class="sign-line" style="width: 150px;"></div>
+                                <p>Nama: <strong>ONG YI RONG</strong></p>
+                                <p>Jawatan: Guru ICT</p>
+                                <p>Tarikh: <strong>21 APRIL 2026</strong></p>
+                            </div>
+                        </div>
+                        <div class="sign-box">
+                            <p>(Tandatangan Ketua Jabatan/ Pegawai yang diberi kuasa)</p>
+                            <div class="signature-scribble" style="font-size:22px; top:55px;">Tan Yun Sze</div>
+                            <div class="stamp-purple" style="position:absolute; top:40px; right:10px;">TAN YUN SZE<br>GURU BESAR<br>SJK(C) NAN HWA</div>
+                            <div class="stamp-round" style="right:-20px; top:70px;"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                            <div style="position:absolute; bottom:15px; left:15px;">
+                                <div class="sign-line" style="width: 150px;"></div>
+                                <p>Nama: <strong>TAN YUN SZE</strong></p>
+                                <p>Jawatan: Guru Besar</p>
+                                <p>Tarikh: <strong>21 APRIL 2026</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SPP -->
+        <div id="tab-spp" class="tab-content">
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="position:absolute; top: 10mm; left: 10mm; font-weight:bold; font-size:14px;">SULIT</div>
+                    <div style="position:absolute; bottom: 10mm; right: 10mm; font-weight:bold; font-size:14px;">SULIT</div>
+                    <div class="doc-title-main" style="margin-top:40px;">SIJIL PENGUJIAN DAN PENTAULIAHAN (SPP)</div>
+                    <table class="doc-meta-table">
+                        <tr><td style="width: 25%;">(Nama Sekolah dan Alamat)</td><td style="width: 35%;"><strong>SJK(C) NAN HWA</strong><br>BUKIT KANGKAR<br>84400 SUNGAI MATI</td>
+                            <td style="width: 20%;">(Nama Syarikat dan Alamat)</td><td style="width: 20%;"><strong>ETD MAKMUR (M) SDN BHD</strong><br>LOT NO.4, JALAN P/13 KAWASAN PERINDUSTRIAN MIEL BANGI PHASE 5 SECTION 10, 43650 BANDAR BARU BANGI, SELANGOR</td></tr>
+                    </table>
+                    <p style="font-size:12px; margin-bottom:15px;">Tuan,</p>
+                    <p style="font-size:12px; margin-bottom:10px; font-weight:bold;">[FTA(CPTPP)] [HIJAU] PERKHIDMATAN SEWAAN KOMPUTER RIBA, PENCETAK BERWARNA MULTIFUNGSI, PROJEKTOR DAN CHARGING CART SECARA SEWA GUNA (LEASE TO USE) UNTUK KEPERLUAN PENGAJARAN DAN PEMBELAJARAN (PDP) DI MAKMAL KOMPUTER SEKOLAH KEMENTERIAN PENDIDIKAN MALAYSIA (KPM) FASA 4 BAGI TEMPOH 65 BULAN<br>(ZON 4: JOHOR)<br>(CT250000000033030)</p>
+                    <p style="font-size:12px; margin-bottom:15px;">Merujuk kepada kontrak tersebut di atas, dengan ini dimaklumkan bahawa item di bawah yang mana telah dibekalkan ke <strong>SJK(C) NAN HWA</strong> telah berjaya dipasang dan diuji pada <strong>21 APRIL 2026</strong>.</p>
+                    <table class="doc-grid-table" style="width: 80%; margin: 0 auto 20px auto;">
+                        <tr><th>Bil</th><th>Item</th><th>Kuantiti</th></tr>
+                        <tr><td>1</td><td>HP ProBook 4 G1i 14</td><td>20</td></tr>
+                        <tr><td>2</td><td>Canon Maxify GX3070</td><td>1</td></tr>
+                        <tr><td>3</td><td>Epson EB-W50</td><td>1</td></tr>
+                        <tr><td>4</td><td>Kinetic KCC30 Charging Cart</td><td>1</td></tr>
+                    </table>
+                    <p style="font-size:12px; text-align:center; text-decoration:underline; font-weight:bold; margin-bottom:10px;">Jadual Peralatan ICT</p>
+                    <p style="font-size:12px; margin-bottom:40px;">Dimaklumkan juga bahawa dengan pengesahan kerja-kerja pemasangan dan pengujian seperti di bawah, sewaan ini akan berkuatkuasa sepertimana mengikut syarat-syarat kontrak yang telah ditetapkan.</p>
+                    
+                    <div style="font-size:11px; position:relative; margin-bottom: 40px;">
+                        <div class="signature-scribble" style="top:-30px;">Wafi</div>
+                        <div class="stamp-blue" style="border-color:#b91c1c; color:#b91c1c; position:absolute; top:-10px; left: 150px;">ETD MAKMUR (M) SDN BHD<br>PASUKAN WAFI</div>
+                        <div style="width: 40%; border-bottom: 1px dotted #000; margin-bottom:5px; height:20px;"></div>
+                        <p>(Tandatangan, Nama Penuh, Jawatan dan Cop Syarikat)</p>
+                        <p style="position:absolute; right: 20%; top:25px;">Tarikh: <strong>21 APRIL 2026</strong></p>
+                    </div>
+
+                    <div style="font-size:11px; position:relative;">
+                        <p style="font-weight:bold; text-decoration:underline; margin-bottom:10px;">Pengesahan Sekolah/Jabatan yang Menerima Bekalan Peralatan</p>
+                        <p style="margin-bottom:40px; text-align:justify;">Dengan ini adalah disahkan bahawa item seperti yang dinyatakan seperti di Jadual di atas telah dipasang, diuji dan ditauliah pada <strong>21 APRIL 2026</strong>. Disahkan juga di sini bahawa segala perubahan dan pembetulan kepada mana-mana maklumat yang tercatat sebelum ini telah diambil kira dan dipersetujui oleh saya pada tarikh pengesahan ini.</p>
+                        <div class="signature-scribble" style="top:70px;">Tan Yun Sze</div>
+                        <div class="stamp-purple" style="position:absolute; bottom:40px; left:200px;">TAN YUN SZE<br>GURU BESAR<br>SJK(C) NAN HWA</div>
+                        <div class="stamp-round" style="right:40px; bottom:30px;"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                        <div style="width: 50%; border-bottom: 1px dotted #000; margin-bottom:5px; height:20px;"></div>
+                        <p>(Tandatangan Ketua Jabatan / Pegawai Yang Diberi Kuasa)<br>(Nama Penuh, Jawatan dan Cop Rasmi)</p>
+                        <p style="margin-top:10px;">Tarikh: <strong>21 APRIL 2026</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. FAT Form -->
+        <div id="tab-fat" class="tab-content">
+            <div class="document-wrapper">
+                <div class="a4-page" style="font-size:10px;">
+                    <img src="https://i.postimg.cc/j25sZZVX/Jata-Negara.png" alt="Jata Negara" style="width: 50px; height: auto; display:block; margin: 0 auto 10px auto;">
+                    <h3 style="text-align:center; font-size:12px; margin-bottom:15px;">FAT - PERKAKASAN (FINAL ACCEPTANCE TEST)</h3>
+                    <table style="width:100%; margin-bottom:10px; font-weight:bold;">
+                        <tr><td style="width:15%">NAMA SEKOLAH</td><td>: SJK(C) NAN HWA</td><td style="width:15%">KOD SEKOLAH</td><td>: JBC9013</td></tr>
+                    </table>
+                    
+                    <!-- Laptops -->
+                    <table class="doc-grid-table" style="margin-bottom: 10px;">
+                        <tr><th colspan="3">1) HARDWARE SPECIFICATION (NOTEBOOK)</th><th style="width:10%">QUANTITY</th><th style="width:15%">STATUS Yes</th></tr>
+                        <tr><td>1</td><td>Brand/Model</td><td>: HP ProBook 4 G1i 14</td><td rowspan="5" style="vertical-align:middle; text-align:center;">20</td><td>✔️</td></tr>
+                        <tr><td>2</td><td>Memory (RAM)</td><td>: 8GB (1x8GB) DDR5 5600</td><td>✔️</td></tr>
+                        <tr><td>3</td><td>Internal Storage</td><td>: 512GB PCIe NVMe SSD</td><td>✔️</td></tr>
+                        <tr><td>4</td><td>Processor</td><td>: Intel Core Ultra 5 225U</td><td>✔️</td></tr>
+                        <tr><td>5</td><td>Graphic</td><td>: Integrated Intel GC</td><td>✔️</td></tr>
+                        
+                        <tr><th colspan="3" style="background:#e5e7eb;">ACCESSORIES (NOTEBOOK)</th><th>QUANTITY</th><th>STATUS Yes</th></tr>
+                        <tr><td>1</td><td colspan="2">Backpack</td><td rowspan="4" style="vertical-align:middle; text-align:center;">20</td><td>✔️</td></tr>
+                        <tr><td>2</td><td colspan="2">USB-C Wired Mouse</td><td>✔️</td></tr>
+                        <tr><td>3</td><td colspan="2">Headset</td><td>✔️</td></tr>
+                        <tr><td>4</td><td colspan="2">65W AC Adapter Type-C</td><td>✔️</td></tr>
+
+                        <tr><th colspan="3" style="background:#e5e7eb;">WINDOWS OS INFORMATION</th><th colspan="2">STATUS Yes</th></tr>
+                        <tr><td>1</td><td>Edition</td><td>: Windows 11 Pro 64</td><td colspan="2">✔️</td></tr>
+                        <tr><td>2</td><td>Version</td><td>: 25H2</td><td colspan="2">✔️</td></tr>
+                        <tr><td>3</td><td>Login</td><td>: Rujuk Lampiran A</td><td colspan="2">✔️</td></tr>
+                        <tr><td>4</td><td>Computer Name</td><td>: Rujuk Lampiran A</td><td colspan="2">✔️</td></tr>
+                    </table>
+
+                    <!-- Software -->
+                    <table class="doc-grid-table" style="margin-bottom: 10px; width: 100%;">
+                        <tr><th colspan="3" style="background:#000; color:#fff;">SOFTWARE INSTALLED (STATUS YES ✔️)</th></tr>
+                        <tr>
+                            <td style="text-align:left; padding-left:10px;">1. Windows 11 Pro STF</td>
+                            <td style="text-align:left; padding-left:10px;">6. Java SE</td>
+                            <td style="text-align:left; padding-left:10px;">11. AnyDesk</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; padding-left:10px;">2. 7-ZIP</td>
+                            <td style="text-align:left; padding-left:10px;">7. Canva</td>
+                            <td style="text-align:left; padding-left:10px;">12. VLC Media Player</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; padding-left:10px;">3. Firefox</td>
+                            <td style="text-align:left; padding-left:10px;">8. Microsoft Edge</td>
+                            <td style="text-align:left; padding-left:10px;">13. LibreOffice</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; padding-left:10px;">4. Adobe Reader DC</td>
+                            <td style="text-align:left; padding-left:10px;">9. Scratch 3</td>
+                            <td style="text-align:left; padding-left:10px;">14. Wampserver64</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; padding-left:10px;">5. Google Chrome</td>
+                            <td style="text-align:left; padding-left:10px;">10. XAMPP</td>
+                            <td></td>
+                        </tr>
+                    </table>
+
+                    <!-- Printers -->
+                    <table class="doc-grid-table" style="margin-bottom: 10px;">
+                        <tr><th colspan="3">2) HARDWARE SPECIFICATION (MULTIFUNCTION INKJET PRINTER)</th><th>QUANTITY</th><th>STATUS Yes</th></tr>
+                        <tr><td>1</td><td>Brand/Model</td><td>: Canon Maxify GX3070</td><td rowspan="3" style="vertical-align:middle; text-align:center;">1</td><td>✔️</td></tr>
+                        <tr><td>2</td><td>Functions</td><td>: Print, Scan, Copy and Automatic 2-sided Print with Wireless</td><td>✔️</td></tr>
+                        <tr><td>3</td><td>Print Speed</td><td>: Up to 18.0 ipm (mono) and 13.0 - 16.5 ipm (colour)</td><td>✔️</td></tr>
+                        
+                        <tr><th colspan="3" style="background:#e5e7eb;">CONSUMABLES ITEM (INK PRINTER)</th><th>QUANTITY</th><th>STATUS Yes</th></tr>
+                        <tr><td>1</td><td>2 Set Ink Printer</td><td>: Canon CART GI-76 BK/M/Y/C</td><td>1</td><td>✔️</td></tr>
+                    </table>
+
+                    <!-- Projector & Cart -->
+                    <table class="doc-grid-table" style="margin-bottom: 10px;">
+                        <tr><th colspan="3">3) HARDWARE SPECIFICATION (PROJECTOR)</th><th>QUANTITY</th><th>STATUS Yes</th></tr>
+                        <tr><td>1</td><td>Brand/Model</td><td>: Epson EB-W50</td><td rowspan="3" style="vertical-align:middle; text-align:center;">1</td><td>✔️</td></tr>
+                        <tr><td>2</td><td>Brightness</td><td>: 3800 ANSI Lumens (Normal)</td><td>✔️</td></tr>
+                        <tr><td>3</td><td>Accessories</td><td>: Power Cable, VGA Cable, HDMI Cable, User Manuals, Remote Control with 2AA Battery, Soft Carrying Bag, Security Lock</td><td>✔️</td></tr>
+                    </table>
+
+                    <table class="doc-grid-table" style="margin-bottom: 10px;">
+                        <tr><th colspan="3">4) HARDWARE SPECIFICATION (CHARGING CART)</th><th>QUANTITY</th><th>STATUS Yes</th></tr>
+                        <tr><td>1</td><td>Brand/Model</td><td>: Kinetic KCC30</td><td rowspan="3" style="vertical-align:middle; text-align:center;">1</td><td>✔️</td></tr>
+                        <tr><td>2</td><td>Functions</td><td>: For charging, storing ad transporting Laptops, tablets and other mobile devices</td><td>✔️</td></tr>
+                        <tr><td>3</td><td>Device Capacity</td><td>: Up to 33 with adjustable dividers/shelves</td><td>✔️</td></tr>
+                    </table>
+
+                    <!-- Signatures -->
+                    <div class="doc-signs" style="margin-top:20px; font-size:10px;">
+                        <div class="sign-box" style="width:48%; min-height: 140px;">
+                            <div style="background:#000; color:#fff; text-align:center; padding:3px; font-weight:bold; margin:-15px -15px 10px -15px;">PERSONNEL INCHARGE<br>Company Name : ETD MAKMUR (M) SDN. BHD</div>
+                            <div class="signature-scribble" style="font-size:18px; top:40px;">Wafi</div>
+                            <div class="stamp-blue" style="border-color:#b91c1c; color:#b91c1c; position:absolute; top:50px; right:10px;">PASUKAN WAFI</div>
+                            <div style="position:absolute; bottom:10px; left:15px; width:90%;">
+                                <div class="sign-line"></div>
+                                <p>Name: WAFI<br>Designation: Technician<br>Date: 21 APRIL 2026<br>Cop:</p>
+                            </div>
+                        </div>
+                        <div class="sign-box" style="width:48%; min-height: 140px;">
+                            <div style="background:#000; color:#fff; text-align:center; padding:3px; font-weight:bold; margin:-15px -15px 10px -15px;">PERSONNEL INCHARGE<br>(PIC / Officer Incharge)</div>
+                            <div class="signature-scribble" style="font-size:18px; top:40px;">Mohd Helmi</div>
+                            <div class="stamp-purple" style="position:absolute; top:45px; right:10px;">MOHAMMAD HELMI<br>BIN ABDUL MOIN<br>PEGAWAI TEKNIK / PTIS</div>
+                            <div style="position:absolute; bottom:10px; left:15px; width:90%;">
+                                <div class="sign-line"></div>
+                                <p>Name: MOHAMMAD HELMI BIN ABDUL MOIN<br>Designation: Pegawai Teknik / PTIS<br>Date: 21 APRIL 2026<br>Cop:</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Label Pelekat -->
+        <div id="tab-label" class="tab-content">
+            <div class="document-wrapper">
+                <div style="background:#e5e7eb; padding:40px; border-radius:12px; display:flex; flex-direction:column; align-items:center;">
+                    <p style="text-align:center; margin-bottom:15px; font-weight:800; color:var(--primary);">Saiz Label Rasmi: 100mm x 60mm</p>
+                    <div style="width: 100mm; height: 60mm; border: 2px solid #000; background: #fff; font-family: Arial, sans-serif; font-size: 8px; font-weight: bold; padding: 2px; display:flex; flex-direction:column;">
+                        <div style="display:flex; border-bottom: 1px solid #000; padding-bottom:2px; margin-bottom:2px; flex:1;">
+                            <div style="width: 15%; display:flex; justify-content:center; align-items:center;">
+                                <img src="https://i.postimg.cc/j25sZZVX/Jata-Negara.png" alt="Jata" style="width:25px; height:auto;">
+                            </div>
+                            <div style="width: 70%; text-align:center; font-size: 5px; display:flex; flex-direction:column; justify-content:center;">
+                                [FTA(CPTPP)] PERKHIDMATAN SEWAAN PERKAKASAN ICT MESRA ALAM YANG MEMENUHI KEPERLUAN HIJAU SECARA SEWA GUNA (LEASE TO USE) UNTUK KEPERLUAN PENGAJARAN DAN PEMBELAJARAN (PDP) DI MAKMAL KOMPUTER SEKOLAH KEMENTERIAN PENDIDIKAN MALAYSIA (KPM) FASA 4 BAGI TEMPOH 65 BULAN BAGI ZON 4 (JOHOR)<br><br>NO. KONTRAK: CT250000000033030
+                            </div>
+                            <div style="width: 15%; display:flex; justify-content:center; align-items:center;">
+                                <div style="border: 1px solid #dc2626; color: #dc2626; font-size:4px; padding:2px; text-align:center; border-radius:50%;">LOGO<br>SYARIKAT</div>
+                            </div>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 8px; flex:2;">
+                            <tr><td style="border: 1px solid #000; padding: 3px; color: #dc2626; width:40%;">JENAMA: HP</td><td style="border: 1px solid #000; padding: 3px; color: #dc2626; width:60%;">NO. PENDAFTARAN: ETDM/KPM/NB/2026/0001</td></tr>
+                            <tr><td style="border: 1px solid #000; padding: 3px; color: #dc2626;">MODEL: PROBOOK 4 G1i 14</td><td style="border: 1px solid #000; padding: 3px;">KOD SEKOLAH: JBC9013</td></tr>
+                            <tr><td style="border: 1px solid #000; padding: 3px;">NO. SIRI:[Nombor Siri Unik]</td><td style="border: 1px solid #000; padding: 3px;">TEMPOH KONTRAK: 01 JAN 2026 HINGGA 31 MEI 2031</td></tr>
+                            <tr>
+                                <td colspan="2" style="border: 1px solid #000; padding: 2px;">
+                                    <div style="display:flex; font-size:6px; font-weight:normal;">
+                                        <div style="width:50%; text-align:center; border-right:1px solid #000; padding:2px;">
+                                            <strong style="color:#dc2626; font-size:7px;">ETD MAKMUR (M) SDN BHD</strong><br>
+                                            Lot No.4, Jalan P/13 Kawasan Perindustrian<br>
+                                            MIEL Bangi Phase 5 Section 10,<br>
+                                            43650 Bandar Baru Bangi, Selangor<br>
+                                            Tel.: 03-89275519 / Faks : 03-89275516
+                                        </div>
+                                        <div style="width:50%; text-align:center; padding:2px;">
+                                            <strong style="font-size:7px;">MEJA BANTUAN PERKHIDMATAN ICT KPM</strong><br>
+                                            Pautan: https://isd.moe.gov.my<br>
+                                            Emel: isd@moe.gov.my<br>
+                                            Waktu Operasi: 8.00 Pagi - 5.00 Petang
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Surat Perwakilan Kuasa -->
+        <div id="tab-surat" class="tab-content">
+            <div class="print-btn-container" style="display: flex; justify-content: center; margin-bottom: 20px;">
+                <button class="btn special" onclick="printSurat()" style="font-size: 1.1rem; padding: 12px 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">🖨️ Cetak Surat Perwakilan Kuasa</button>
+            </div>
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="display: flex; align-items: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 25px;">
+                        <img src="https://i.postimg.cc/j25sZZVX/Jata-Negara.png" alt="Jata Negara" style="width: 70px; height: auto;">
+                        <div style="margin-left: 20px; flex:1;">
+                            <h2 style="font-size:18px; margin:0; color:#000; font-weight:bold;">SJK(C) NAN HWA</h2>
+                            <p style="font-size:12px; margin:0;">Bukit Kangkar, 84400 Sungai Mati, Tangkak, Johor Darul Ta'zim.</p>
+                            <p style="font-size:12px; margin:0;">Kod Sekolah: JBC9013 | Tel: 06-9756502 | E-mel: JBC9013@moe.edu.my</p>
+                        </div>
+                    </div>
+                    <div style="font-size: 14px; line-height: 1.6; text-align: justify;">
+                        <p>Ruj. Kami: SJKCNH.100-1/1 ( 04 )<br>Tarikh: <strong>17 April 2026</strong></p>
+                        <p style="margin-top:20px;"><strong>Kepada:</strong><br>Puan Yew Guik Tiang<br>Guru Penolong Kanan Pentadbiran,<br>SJK(C) Nan Hwa.</p>
+                        <p style="font-weight:bold; text-decoration:underline; margin-top:20px; margin-bottom:20px;">
+                            PERWAKILAN KUASA MENANDATANGANI SIJIL AKUAN PENERIMAAN (SAP) DAN SIJIL PENGUJIAN DAN PENTAULIAHAN (SPP) BAGI PROJEK PDP FASA 4
+                        </p>
+                        <p>Sehubungan dengan ketidakhadiran saya atas urusan rasmi pada tarikh penghantaran (<strong>21 April 2026</strong>), saya memberi <strong>kuasa penuh</strong> kepada Puan selaku Guru Penolong Kanan untuk mengesahkan dan menandatangani dokumen mewakili Ketua Jabatan:</p>
+                        <ul style="margin-left: 40px; margin-bottom: 15px;">
+                            <li>Sijil Akuan Penerimaan (SAP) - Item 6 (Ketua Jabatan)</li>
+                            <li>Sijil Pengujian dan Pentauliahan (SPP) - Bahagian Pengesahan Sekolah</li>
+                        </ul>
+                        <p>Perwakilan kuasa ini mematuhi ketetapan rasmi KPM "Pegawai Yang Diberi Kuasa" dengan syarat pangkat pegawai yang diwakilkan adalah lebih tinggi daripada Pegawai Penerima (Item 5). Gelaran 'Pemangku' tidak dibenarkan digunakan pada borang.</p>
+                        <p style="margin-top:40px;">Saya yang menjalankan amanah,</p>
+                        <div style="height: 80px;"></div>
+                        <p><strong>(TAN YUN SZE)</strong><br>Guru Besar<br>SJK(C) Nan Hwa, Tangkak.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title"></div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-alert" onclick="closeModal()" style="border-radius:50%; width:40px; height:40px; justify-content:center;">✖</button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const roleData =[
+            {
+                id: "guru-besar", icon: "👑", title: "1. Guru Besar (Puan Tan Yun Sze)", desc: "Pengesah Mutlak",
+                w1h: {
+                    who: "Puan Tan Yun Sze (GB SJKC Nan Hwa).",
+                    what: "Sahkan & tandatangan Item 6 pada SAP dan borang SPP.",
+                    when: "Pada <span class='hl-date'>21 April 2026</span> (Selasa), selepas FAT ditandatangani.",
+                    where: "SJKC Nan Hwa (JBC9013).",
+                    why: "Mengesahkan penerimaan inventori. (Tarikh Hantaran mengikut jadual ETD Makmur).",
+                    how: "Guna <span class='hl-red'>PEN DAKWAT HITAM</span>. Turunkan cop Nama/Jawatan DAN <span class='hl-green'>COP BULAT SEKOLAH</span>."
+                }
+            },
+            {
+                id: "gpk1", icon: "⭐", title: "2. GPK Pentadbiran (Puan Yew Guik Tiang)", desc: "Pengesah Simpanan Utama",
+                w1h: {
+                    who: "Puan Yew Guik Tiang (GPK Pentadbiran).",
+                    what: "Tandatangan Item 6 pada SAP/SPP jika GB (Puan Tan Yun Sze) tiada.",
+                    when: "Bersedia pada <span class='hl-date'>21 April 2026 @ 8:00 PAGI</span>.",
+                    where: "Pejabat Pentadbiran Sekolah.",
+                    why: "Bagi mengelakkan kelewatan Pasukan WAFI (Hari Ke-4) sekiranya GB mempunyai urusan luar.",
+                    how: "Wajib menggunakan Surat Perwakilan Kuasa. Tandatangan + Cop Nama + <span class='hl-green'>COP BULAT SEKOLAH</span>. Dilarang guna cop 'Pemangku'."
+                }
+            },
+            {
+                id: "guru-ict", icon: "💻", title: "3. Guru ICT (Ong Yi Rong)", desc: "Penerima Dokumen (Item 5)",
+                w1h: {
+                    who: "Cikgu Ong Yi Rong (Guru ICT SJKC Nan Hwa).",
+                    what: "Tandatangan Item 5 pada SAP (Sijil Akuan Penerimaan).",
+                    when: "Apabila lori tiba pada <span class='hl-date'>8:00 PAGI (21 April 2026)</span>.",
+                    where: "Makmal Komputer / Pejabat.",
+                    why: "SOP ETD Makmur (muka surat 10) mensyaratkan <strong>Penerima (Item 5) mestilah Guru ICT ATAU Guru Biasa. Pembantu Tadbir (PT) / PO DILARANG</strong> menandatangani SAP.",
+                    how: "Gunakan Pen Hitam. Turunkan Cop Nama Jawatan (Tanpa 'Pemangku') berserta <span class='hl-green'>COP BULAT SEKOLAH</span>."
+                }
+            },
+            {
+                id: "pegawai-teknik", icon: "🔧", title: "4. Pegawai Teknik / PTIS (Mohd Helmi)", desc: "Penguji Teknikal (FAT)",
+                w1h: {
+                    who: "En. Mohammad Helmi bin Abdul Moin (Pegawai Teknik / PTIS).",
+                    what: "Menandatangani <span class='hl-green'>FAT (Final Acceptance Test)</span> secara berasingan.",
+                    when: "Bermula <span class='hl-date'>8:00 PAGI, 21 April 2026</span>.",
+                    where: "Makmal Komputer.",
+                    why: "Beliau diiktiraf sebagai PTIS rasmi bagi JBC9013 untuk membuktikan perkakasan berfungsi (OS, Antivirus Kaspersky) dan MDM didaftarkan dengan betul.",
+                    how: "Periksa label di bawah 20 komputer riba, pencetak, projektor dan charging cart. Turunkan Cop Nama/Jawatan dengan Pen Hitam pada dokumen FAT."
+                }
+            },
+            {
+                id: "akp", icon: "📑", title: "5. AKP (Pembantu Tadbir)", desc: "Penerima DO Sahaja",
+                w1h: {
+                    who: "Pembantu Tadbir / PT (P/O) Sekolah.",
+                    what: "Tandatangan <strong>Delivery Order (DO) sahaja</strong>.",
+                    when: "Semasa lori memunggah kotak pada 21 April 2026.",
+                    where: "Pejabat Pentadbiran Sekolah / Tapak Penerimaan.",
+                    why: "Hanya dibenarkan menyemak kotak fizikal (kuantiti). <span class='hl-red'>DILARANG TANDATANGAN SAP (Item 5)</span> kerana sekatan SOP ETD Makmur ms 10.",
+                    how: "Kira 20 kotak Laptop, 1 Printer, 1 Projektor, 1 Troli. Jika cukup, turunkan tandatangan pada borang DO."
+                }
+            },
+            {
+                id: "guru-biasa", icon: "👩‍🏫", title: "6. Guru Biasa / Pengguna", desc: "Panduan Penggunaan Peranti",
+                w1h: {
+                    who: "Semua Guru Akademik (SJKC Nan Hwa).",
+                    what: "Gunakan peranti sewaguna ini secara eksklusif untuk aktiviti Pengajaran dan Pembelajaran (PdP).",
+                    when: "Waktu persekolahan selepas Mei 2026.",
+                    where: "Di dalam bilik darjah dan makmal komputer sekolah.",
+                    why: "Perkakasan ini adalah hak milik kerajaan (sewaan 60 bulan), dilarang digunakan untuk kegunaan peribadi.",
+                    how: "<strong>WAJIB:</strong> Rekodkan penggunaan di dalam buku log dan kunci troli selepas digunakan. <br><span class='hl-red'>DILARANG:</span> Membawa pulang komputer riba ke rumah, memuat turun perisian tidak sah, atau meninggalkan kunci master di pintu troli."
+                }
+            },
+            {
+                id: "murid", icon: "🎒", title: "7. Murid-Murid", desc: "Peraturan Penggunaan PdP",
+                w1h: {
+                    who: "Semua Murid (SJKC Nan Hwa).",
+                    what: "Menggunakan komputer riba dengan cermat semasa kelas PdP berlangsung.",
+                    when: "Semasa waktu PdP di bawah pantauan guru.",
+                    where: "Makmal Komputer / Kelas yang ditetapkan.",
+                    why: "Peralatan sewaan KPM ini adalah terhad dan perlu dipelihara sepanjang tempoh 5 tahun.",
+                    how: "<strong>WAJIB:</strong> Patuhi arahan cikgu, simpan laptop kembali ke dalam troli dengan tertib. <br><span class='hl-red'>DILARANG:</span> Makan atau minum berhampiran komputer riba, menanggalkan label KPM, atau menukar kata laluan peranti (MDM)."
+                }
+            },
+            {
+                id: "cleaners", icon: "🧹", title: "8. Pekerja Pembersihan", desc: "Penyelenggaraan & Keselamatan",
+                w1h: {
+                    who: "Semua Pekerja Pembersihan SJKC Nan Hwa.",
+                    what: "Membersihkan kawasan makmal komputer tanpa merosakkan komponen elektrik.",
+                    when: "Setiap hari bekerja.",
+                    where: "Makmal Komputer & Kawasan Penempatan Troli.",
+                    why: "Mengelakkan sebarang kes litar pintas atau kerosakan air (water damage) kepada aset ICT kerajaan.",
+                    how: "<strong>WAJIB:</strong> Kekalkan wayar plug troli pada soket asal dan pastikan suis dimatikan jika diminta. <br><span class='hl-red'>DILARANG:</span> Mengelap Charging Cart atau komputer riba menggunakan kain basah, mop terlalu basah berhampiran wayar, dan menyentuh komputer riba tanpa izin."
+                }
+            },
+            {
+                id: "guru-emis", icon: "📊", title: "9. Guru EMIS / Data", desc: "Pendaftar Aset",
+                w1h: {
+                    who: "Guru Penyelaras EMIS / Data SJKC Nan Hwa.",
+                    what: "Daftarkan aset ke dalam sistem EMIS KPM.",
+                    when: "Selepas pengesahan SPP selesai (21 April 2026).",
+                    where: "Portal EMIS KPM.",
+                    why: "Aset KPM Fasa 4 wajib didaftarkan sebagai sewaan berkuatkuasa 1 Mei 2026 bagi pengauditan PPD.",
+                    how: "Daftar sebagai <span class='hl-red'>'SEWAAN' (Pajakan)</span>. Anda DILARANG membuat sebarang tatacara pelupusan ke atas aset ini walau apa jua keadaan."
+                }
+            },
+            {
+                id: "guru-makmal", icon: "🗝️", title: "10. Penyelaras Makmal Komputer", desc: "Pengurus Keselamatan",
+                w1h: {
+                    who: "Guru Penyelaras Makmal.",
+                    what: "Uruskan ruang, penyambungan soket yang selamat, dan kunci Master Troli Cas (Kinetic KCC30).",
+                    when: "Setiap hari sehingga 30 April 2031.",
+                    where: "Makmal Komputer SJKC Nan Hwa.",
+                    why: "Troli dilengkapi mangga Kunci Master bagi mengelakkan kecurian dalaman dan kerosakan perkakasan.",
+                    how: "Simpan master key di lokasi selamat/pejabat. <span class='hl-red'>JANGAN biarkan kunci tergantung pada pintu troli.</span>"
+                }
+            },
+            {
+                id: "security", icon: "👮", title: "11. Pengawal Keselamatan", desc: "Penjaga Pintu Utama",
+                w1h: {
+                    who: "Pengawal Keselamatan SJKC Nan Hwa.",
+                    what: "Sahkan identiti Pasukan WAFI (ETD Makmur) yang memakai Lanyard/Baju Korporat hijau/hitam.",
+                    when: "21 April 2026, 8:00 PAGI.",
+                    where: "Pintu Utama SJKC Nan Hwa.",
+                    why: "Menjaga aliran keluar masuk lori serta keselamatan aset berharga sekolah.",
+                    how: "<span class='hl-red'>JANGAN TANDATANGAN DO/SAP.</span> Hubungi Pejabat segera apabila lori tiba untuk memaklumkan kepada Pentadbir."
+                }
+            }
+        ];
+
+        const AudioContextAPI = window.AudioContext || window.webkitAudioContext;
+        let audioCtx, isAudioOn = true;
+
+        function initAudio() {
+            if(!audioCtx) audioCtx = new AudioContextAPI();
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            document.getElementById('audio-toggle').innerText = isAudioOn ? "🔊 Kesan Bunyi: ON" : "🔇 Kesan Bunyi: OFF";
+            playTone(600, 'sine', 0.1);
+        }
+
+        function playTone(f, type, d) {
+            if(!isAudioOn || !audioCtx) return;
+            let osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = type; osc.connect(g); g.connect(audioCtx.destination);
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0, audioCtx.currentTime);
+            g.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+            osc.start(); osc.stop(audioCtx.currentTime + d);
+        }
+
+        function playAlert() {
+            initAudio();
+            if(isAudioOn) { playTone(400, 'sawtooth', 0.3); setTimeout(()=>playTone(500, 'sawtooth', 0.3), 300); }
+            alert("🚨 PERATURAN KRITIKAL:\n\n1. Tarikh Sasaran: 21 APRIL 2026 @ 8:00 PAGI.\n2. COP BULAT SEKOLAH WAJIB UNTUK SAP & SPP.\n3. PTIS IALAH MOHAMMAD HELMI BIN ABDUL MOIN.\n4. AKP (PT) DILARANG TANDATANGAN SAP ITEM 5.");
+        }
+
+        const grid = document.getElementById('role-grid');
+        roleData.forEach(r => {
+            let c = document.createElement('div');
+            c.className = 'role-card'; c.tabIndex = 0;
+            c.innerHTML = `<div class="role-icon-lg">${r.icon}</div><div class="role-title">${r.title}</div><div class="role-desc">${r.desc}</div>`;
+            c.onclick = () => openModal(r);
+            c.onmouseenter = () => playTone(440, 'sine', 0.1);
+            c.onkeydown = (e) => { if(e.key==='Enter') openModal(r); };
+            grid.appendChild(c);
+        });
+
+        const modal = document.getElementById('modal-overlay');
+        const mTitle = document.getElementById('modal-title');
+        const mBody = document.getElementById('modal-body');
+
+        function openModal(r) {
+            initAudio(); playTone(523.25, 'sine', 0.2); setTimeout(()=>playTone(659.25, 'sine', 0.3), 150);
+            mTitle.innerHTML = `${r.icon} ${r.title}`;
+            mBody.innerHTML = `
+                <div class="w1h-card"><div class="w1h-badge">SIAPA</div><div class="w1h-text">${r.w1h.who}</div></div>
+                <div class="w1h-card"><div class="w1h-badge">APA</div><div class="w1h-text">${r.w1h.what}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--date-hl);color:#000;">BILA</div><div class="w1h-text">${r.w1h.when}</div></div>
+                <div class="w1h-card"><div class="w1h-badge">DI MANA</div><div class="w1h-text">${r.w1h.where}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--secondary);">MENGAPA</div><div class="w1h-text">${r.w1h.why}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--danger);">BAGAIMANA</div><div class="w1h-text">${r.w1h.how}</div></div>
+            `;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            playTone(400, 'sine', 0.1);
+            modal.classList.remove('active');
+        }
+
+        function showTab(id, btn) {
+            initAudio(); playTone(800, 'square', 0.1);
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        function printSurat() {
+            initAudio(); playTone(600, 'triangle', 0.2);
+            document.body.classList.add('print-surat-mode');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('print-surat-mode');
+            }, 500);
+        }
+
+        document.addEventListener('click', initAudio, {once:true});
+        document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('active')) closeModal(); });
+        modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+
+    </script>
+</body>
+</html>

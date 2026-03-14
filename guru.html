@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJKC Nan Hwa (JBC9013) - Protokol Komputer Riba Mesra Alam Fasa 2</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc; --bg-panel: #ffffff; --primary: #0f172a; --primary-hover: #1e293b;
+            --secondary: #16a34a; --secondary-hover: #15803d; --text-main: #1e293b; --text-muted: #64748b;
+            --border-color: #cbd5e1; --danger: #dc2626; --warning: #d97706; --date-hl: #fef08a;
+            --focus-ring: #4ade80; --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-doc: "Arial", sans-serif; --font-stamp: "Times New Roman", Times, serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-ui); line-height: 1.6; padding-bottom: 60px; overflow-x: hidden; }
+        *:focus-visible { outline: 4px solid var(--focus-ring); outline-offset: 2px; }
+        
+        /* Header Section */
+        header { background-color: var(--primary); color: #ffffff; padding: 40px 20px; text-align: center; border-bottom: 6px solid var(--secondary); box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative;}
+        h1 { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; letter-spacing: -0.5px; }
+        h2 { font-size: 1.2rem; font-weight: 500; color: #bbf7d0; margin-bottom: 25px; line-height: 1.4; max-width: 900px; margin-left: auto; margin-right: auto;}
+        
+        .schedule-banner { background-color: #f0fdf4; color: #166534; border: 2px solid #4ade80; display: inline-flex; flex-direction: column; padding: 15px 40px; border-radius: 12px; font-weight: 800; font-size: 1.15rem; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .schedule-banner span.highlight { color: #dc2626; font-size: 1.3rem; margin-top: 5px;}
+        
+        /* Controls */
+        .controls { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 10px;}
+        .btn { background-color: #ffffff; color: var(--primary); border: 2px solid transparent; padding: 12px 24px; font-size: 1rem; font-weight: 800; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn:hover { background-color: #f1f5f9; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .btn-alert { background-color: var(--danger); color: #fff; }
+        .btn-alert:hover { background-color: #b91c1c; }
+        
+        /* Main Layout */
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px; }
+        .section-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; border-bottom: 3px solid var(--border-color); padding-bottom: 12px; }
+        .section-header h3 { font-size: 1.8rem; color: var(--primary); font-weight: 900; letter-spacing: -0.5px;}
+        .section-icon { font-size: 2.2rem; }
+        
+        /* Info Cards */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 50px; }
+        .info-card { background: #fff; border-left: 6px solid var(--secondary); padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .info-title { font-weight: 900; color: var(--primary); margin-bottom: 12px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;}
+        .info-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px;}
+        .info-tag { background: #fee2e2; color: #991b1b; padding: 10px 15px; border-radius: 6px; font-weight: 800; font-size: 0.9rem; border: 1px solid #fca5a5;}
+
+        /* Hardware Grid */
+        .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .hw-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 30px; text-align: center; box-shadow: 0 6px 12px rgba(0,0,0,0.05); position: relative; overflow: hidden;}
+        .hw-card::before {content: ''; position: absolute; top:0; left:0; width: 100%; height: 6px; background: var(--secondary);}
+        .hw-title { font-size: 1.4rem; font-weight: 900; color: var(--primary); margin-bottom: 15px; margin-top: 15px;}
+        .hw-spec { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+        .hw-qty { font-size: 1.8rem; font-weight: 900; color: var(--secondary); background: #f0fdf4; padding: 10px 20px; border-radius: 8px; display: inline-block; border: 2px solid #bbf7d0;}
+
+        /* Role Grid */
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 50px; }
+        .role-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 25px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative;}
+        .role-card:hover { transform: translateY(-5px); box-shadow: 0 15px 25px rgba(0,0,0,0.1); border-color: var(--secondary);}
+        .role-icon-lg { font-size: 3.5rem; margin-bottom: 15px; }
+        .role-title { font-size: 1.25rem; font-weight: 900; color: var(--primary); margin-bottom: 8px; line-height: 1.3;}
+        .role-desc { font-size: 0.95rem; color: var(--text-muted); font-weight: 500;}
+
+        /* Tabs & Document Viewer */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; background: #e2e8f0; padding: 8px; border-radius: 10px;}
+        .tab-btn { padding: 12px 24px; background: transparent; color: var(--text-muted); font-weight: 800; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: all 0.2s;}
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.1);}
+        
+        .tab-content { display: none; animation: fadeUp 0.4s ease forwards; }
+        .tab-content.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .document-wrapper { background: #94a3b8; padding: 40px 20px; border-radius: 12px; overflow-x: auto; display: flex; justify-content: center; box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);}
+        .a4-page { background: var(--bg-panel); color: #000; width: 210mm; min-height: 297mm; padding: 20mm; box-shadow: 0 20px 40px rgba(0,0,0,0.2); font-family: var(--font-doc); position: relative; }
+        .doc-header-text { text-align: center; margin-bottom: 20px; font-size: 11px; font-weight: bold; line-height: 1.6; text-transform: uppercase;}
+        .doc-title-main { text-align: center; font-size: 16px; font-weight: bold; margin: 25px 0; text-decoration: underline; letter-spacing: 1px;}
+        .doc-meta-table { width: 100%; font-size: 12px; margin-bottom: 25px; }
+        .doc-meta-table td { padding: 6px 4px; vertical-align: top; }
+        .doc-grid-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 12px; }
+        .doc-grid-table th, .doc-grid-table td { border: 1px solid #000; padding: 10px; text-align: center; }
+        .doc-grid-table th { background: #f1f5f9; font-weight: bold; }
+        
+        /* Signatures and Stamps */
+        .doc-signs { display: flex; justify-content: space-between; margin-top: 40px; font-size: 11px; gap: 20px; }
+        .sign-box { border: 1px solid #000; padding: 15px; width: 32%; border-radius: 0; position: relative; min-height: 220px; background: transparent;}
+        .sign-line { border-bottom: 1px dotted #000; margin-bottom: 8px; height: 10px; width: 100%; }
+
+        .stamp-blue { color: #1d4ed8; border: 2px solid #1d4ed8; padding: 6px 10px; display: inline-block; font-family: var(--font-stamp); font-size: 11px; font-weight: bold; text-align: center; transform: rotate(-2deg); background: rgba(29, 78, 216, 0.03); margin-top: 5px; }
+        .stamp-purple { color: #6b21a8; border: 2px solid #6b21a8; padding: 6px 10px; display: inline-block; font-family: var(--font-stamp); font-size: 11px; font-weight: bold; text-align: center; transform: rotate(2deg); background: rgba(107, 33, 168, 0.03); margin-top: 5px; }
+        .stamp-round { width: 70px; height: 70px; border: 2px solid #6b21a8; border-radius: 50%; color: #6b21a8; text-align: center; font-size: 9px; font-family: var(--font-stamp); font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; transform: rotate(-5deg); position: absolute; right: 5px; bottom: 55px; background: rgba(255,255,255,0.9); z-index:3;}
+        .stamp-round-inner { width: 60px; height: 60px; border: 1px solid #6b21a8; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+        .signature-scribble { font-family: "Brush Script MT", cursive; font-size: 32px; color: #0f172a; position: absolute; top: 40px; left: 15px; transform: rotate(-10deg); z-index: 2; }
+        .sign-date { font-family: var(--font-doc); font-weight: bold; font-size: 11px; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px; backdrop-filter: blur(5px);}
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--bg-panel); width: 100%; max-width: 850px; max-height: 90vh; border-radius: 16px; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 25px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; border: 1px solid var(--border-color);}
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-header { padding: 25px 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top:0; background: rgba(255,255,255,0.98); z-index: 10; backdrop-filter: blur(10px);}
+        .modal-title { font-size: 1.7rem; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 12px;}
+        .modal-body { padding: 30px; }
+        .w1h-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; display: flex; gap: 20px; align-items: flex-start; margin-bottom: 15px; transition: background 0.2s;}
+        .w1h-card:hover { background: #f1f5f9; }
+        .w1h-badge { background: var(--primary); color: white; font-weight: 900; font-size: 0.95rem; padding: 8px 16px; border-radius: 8px; min-width: 110px; text-align: center; letter-spacing: 1px;}
+        .w1h-text { font-size: 1.15rem; color: var(--text-main); flex: 1; line-height: 1.6;}
+        
+        .hl-red { color: #be123c; font-weight: 800; background: #ffe4e6; padding: 2px 6px; border-radius: 4px;}
+        .hl-green { color: #15803d; font-weight: 800; background: #dcfce7; padding: 2px 6px; border-radius: 4px;}
+        
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SJKC Nan Hwa (JBC9013)</h1>
+        <h2>[FTA(CPTPP)] PERKHIDMATAN SEWAAN KOMPUTER RIBA MESRA ALAM YANG MEMENUHI KEPERLUAN HIJAU (LEASE TO OWN) UNTUK KEPERLUAN GURU BAGI TEMPOH 63 BULAN</h2>
+        <div class="schedule-banner">
+            <span>JADUAL PENGHANTARAN & PENTAULIAHAN:</span>
+            <span class="highlight">10 APRIL 2026 (JUMAAT) — PASUKAN WAFI (ZON TANGKAK)</span>
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="toggleAudio()" id="audio-toggle" aria-label="Togol Kesan Bunyi">🔊 Kesan Bunyi: ON</button>
+            <button class="btn" onclick="toggleTTS()" id="tts-toggle" aria-label="Togol Suara AI">🗣️ Pembaca AI: ON</button>
+            <button class="btn btn-alert" onclick="playAlert()" aria-label="Amaran Peraturan Mandatori">🚨 SOP MANDATORI KPM</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SOP Section -->
+        <div class="section-header"><span class="section-icon">⚠️</span><h3>Ketetapan Kritikal Penerimaan (0 Error)</h3></div>
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-title">❌ Larangan "Orang Yang Sama"</div>
+                <div class="info-text">Pegawai Penerima (Item 5) dan Pegawai Pengesah / Ketua Jabatan (Item 6) dalam borang SAP/SPP <strong>WAJIB terdiri daripada dua individu berbeza</strong>.</div>
+                <div class="info-tag">Tindakan: Cikgu Ong Yi Rong (Penerima) & Pn. Tan Yun Sze (Pengesah)</div>
+            </div>
+            <div class="info-card">
+                <div class="info-title">🛑 Cop Bulat Sekolah & Dakwat Hitam</div>
+                <div class="info-text">Penggunaan <strong>Pen Dakwat Hitam</strong> sahaja dibenarkan. Kedua-dua pihak (Penerima & Pengesah) WAJIB menurunkan <strong>Cop Bulat Rasmi Sekolah</strong>.</div>
+                <div class="info-tag">Kesalahan: Ketiadaan cop bulat menyebabkan dokumen terbatal.</div>
+            </div>
+            <div class="info-card">
+                <div class="info-title">🚫 Dilarang Guna Pemadam Cecair</div>
+                <div class="info-text">Segala bentuk contengan, pembetulan (correction pen/liquid), atau pemotongan tulisan adalah dilarang sama sekali pada dokumen SAP & SPP.</div>
+                <div class="info-tag">Penyelesaian: Minta Pasukan Wafi cetak borang baharu jika salah.</div>
+            </div>
+        </div>
+        
+        <!-- Hardware Section -->
+        <div class="section-header"><span class="section-icon">💻</span><h3>Peruntukan Peranti Mesra Alam (SJKC Nan Hwa)</h3></div>
+        <div class="hw-grid">
+            <div class="hw-card">
+                <div class="hw-title">Komputer Riba (Lease To Own)</div>
+                <div class="hw-spec">
+                    • Tempoh Sewaan: 63 Bulan (Berakhir 2031)<br>
+                    • Spesifikasi Hijau (Mesra Alam)<br>
+                    • Termasuk Tuntutan Insurans Asas
+                </div>
+                <div class="hw-qty">3 Unit</div>
+            </div>
+        </div>
+
+        <!-- Role Action Section -->
+        <div class="section-header"><span class="section-icon">📋</span><h3>Tindakan Bersepadu Warga SJKC Nan Hwa</h3></div>
+        <div class="role-grid" id="role-grid"></div>
+
+        <!-- Documents Section -->
+        <div class="section-header" style="margin-top: 30px;"><span class="section-icon">📑</span><h3>Simulasi Dokumen Rasmi KPM (Pasukan Wafi)</h3></div>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('tab-sap', this)">1. Sijil Akuan Penerimaan (SAP)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('tab-spp', this)">2. Sijil Pengujian (SPP)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('tab-surat', this)">3. Surat Perwakilan Kuasa (GPK)</button>
+        </div>
+
+        <!-- Tab 1: SAP -->
+        <div id="tab-sap" class="tab-content active" role="tabpanel">
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="position:absolute; top: 15mm; left: 15mm; font-weight:bold; font-size:14px; color:#000;">SULIT</div>
+                    <div class="doc-header-text" style="font-size:12px; margin-top:20px;">[FTA(CPTPP)] PERKHIDMATAN SEWAAN KOMPUTER RIBA MESRA ALAM YANG MEMENUHI KEPERLUAN HIJAU (LEASE TO OWN) UNTUK KEPERLUAN GURU DI SEKOLAH DAN INSTITUSI PENDIDIKAN KEMENTERIAN PENDIDIKAN MALAYSIA (KPM)<br>
+                        (ZON 4 - JOHOR) BAGI TEMPOH 63 BULAN<br>
+                        (NO. TENDER: QT2300000000XXXXX)
+                    </div>
+                    
+                    <div class="doc-title-main">SIJIL AKUAN PENERIMAAN (SAP)</div>
+                    <div style="text-align: center; margin-top:-20px; margin-bottom:25px; font-size:11px; font-style:italic;">(Untuk diisi setelah peralatan / perkhidmatan disemak)</div>
+                    
+                    <table class="doc-meta-table">
+                        <tr>
+                            <td style="width: 18%; font-weight:bold;">Nama & Alamat Sekolah</td>
+                            <td style="width: 32%;">: <strong>SJK(C) NAN HWA</strong><br>&nbsp;&nbsp;BUKIT KANGKAR<br>&nbsp;&nbsp;84400 SUNGAI MATI, TANGKAK, JOHOR</td>
+                            <td style="width: 18%; font-weight:bold;">Syarikat Pembekal</td>
+                            <td style="width: 32%;">: <strong>KUMPULAN WAFI</strong><br>&nbsp;&nbsp;ANTARAGRAFIK SYSTEMS SDN BHD</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold;">Kod Sekolah</td><td>: <strong>JBC9013</strong></td>
+                            <td style="font-weight:bold;">No. Telefon</td><td>: 06-9756502</td>
+                        </tr>
+                    </table>
+                    
+                    <table class="doc-grid-table">
+                        <tr><th style="width:10%;">Bil</th><th style="width:30%;">Nama Peralatan</th><th style="width:40%;">Jenama dan Model</th><th style="width:20%;">Kuantiti</th></tr>
+                        <tr><td style="padding:15px;">1.</td><td>Komputer Riba (Mesra Alam)</td><td>Sila Rujuk Spesifikasi KPM</td><td style="font-weight:bold; font-size:16px;">3</td></tr>
+                    </table>
+                    
+                    <div style="font-size:11px; margin-top:20px; line-height: 1.6; border: 1px solid #e2e8f0; padding: 15px; background: #f8fafc;">
+                        <p><strong>PERINGATAN KEPADA PASUKAN WAFI & PIHAK SEKOLAH:</strong><br>
+                        1. Sijil Akuan Penerimaan (SAP) hendaklah disediakan dalam 3 salinan asal.<br>
+                        2. Tarikh terima peranti mesti <strong>SAMA</strong> dengan tarikh pengesahan dokumen.</p>
+                        <p style="margin-top:10px; font-weight:bold;">"Saya mengaku bahawa peralatan yang tersebut di atas telah diterima dan disemak betul."</p>
+                    </div>
+
+                    <div class="doc-signs" style="margin-top:20px;">
+                        <!-- Syarikat -->
+                        <div class="sign-box">
+                            <div class="signature-scribble" style="font-size: 26px;">Wafi</div>
+                            <div class="stamp-blue" style="border-color:#b91c1c; color:#b91c1c; position:absolute; top:75px; left:15px;">ANTARAGRAFIK SYSTEMS<br>PASUKAN WAFI (ZON TANGKAK)</div>
+                            <div style="position:absolute; bottom:15px; left:15px; width: 85%;">
+                                <div class="sign-line"></div>
+                                <p style="font-weight:bold;">(Wakil Syarikat)</p>
+                                <p style="margin-top:5px;">Nama: Mohamad Wafi</p>
+                                <p class="sign-date" style="margin-top:5px;">Tarikh: 10 APRIL 2026</p>
+                            </div>
+                        </div>
+                        <!-- Penerima (Guru ICT) -->
+                        <div class="sign-box">
+                            <div class="signature-scribble" style="font-size:28px; top:45px;">OngYiRong</div>
+                            <div class="stamp-blue" style="position:absolute; top:35px; right:5px;">ONG YI RONG<br>GURU PENYELARAS ICT<br>SJK(C) NAN HWA</div>
+                            <div class="stamp-round" style="right:-10px; top:65px;"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                            <div style="position:absolute; bottom:15px; left:15px; width: 85%;">
+                                <div class="sign-line"></div>
+                                <p style="font-weight:bold;">(Pegawai Penerima)</p>
+                                <p style="margin-top:5px;">Nama: ONG YI RONG (013-8184911)</p>
+                                <p class="sign-date" style="margin-top:5px;">Tarikh: 10 APRIL 2026</p>
+                            </div>
+                        </div>
+                        <!-- Pengesah (GB) -->
+                        <div class="sign-box">
+                            <div class="signature-scribble" style="font-size:30px; top:40px;">Tan Yun Sze</div>
+                            <div class="stamp-purple" style="position:absolute; top:30px; right:5px;">TAN YUN SZE<br>GURU BESAR<br>SJK(C) NAN HWA</div>
+                            <div class="stamp-round" style="right:-10px; top:65px;"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                            <div style="position:absolute; bottom:15px; left:15px; width: 85%;">
+                                <div class="sign-line"></div>
+                                <p style="font-weight:bold;">(Ketua Jabatan / Pengesah)</p>
+                                <p style="margin-top:5px;">Nama: TAN YUN SZE (012-9874699)</p>
+                                <p class="sign-date" style="margin-top:5px;">Tarikh: 10 APRIL 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: SPP -->
+        <div id="tab-spp" class="tab-content" role="tabpanel">
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="position:absolute; top: 15mm; left: 15mm; font-weight:bold; font-size:14px; color:#000;">SULIT</div>
+                    <div class="doc-title-main" style="margin-top:40px;">SIJIL PENGUJIAN DAN PENTAULIAHAN (SPP)</div>
+                    
+                    <p style="font-size:12px; margin-bottom:15px;">Tuan,</p>
+                    <p style="font-size:12px; font-weight:bold; margin-bottom:15px; line-height:1.6; text-transform: uppercase;">
+                        [FTA(CPTPP)] PERKHIDMATAN SEWAAN KOMPUTER RIBA MESRA ALAM YANG MEMENUHI KEPERLUAN HIJAU (LEASE TO OWN) UNTUK KEPERLUAN GURU DI SEKOLAH KEMENTERIAN PENDIDIKAN MALAYSIA (KPM)<br>
+                        (ZON 4 - JOHOR) BAGI TEMPOH 63 BULAN
+                    </p>
+                    
+                    <p style="font-size:12px; margin-bottom:20px; text-align:justify;">Merujuk kepada kontrak tersebut di atas, dengan ini dimaklumkan bahawa item di bawah yang telah dibekalkan ke <strong>SJK(C) NAN HWA (JBC9013)</strong> telah berjaya dipasang, diuji, dan ditauliahkan pada <strong>10 APRIL 2026</strong>.</p>
+                    
+                    <table class="doc-grid-table" style="width: 80%; margin: 0 auto 30px auto;">
+                        <tr><th style="width:15%">Bil</th><th style="width:60%">Item</th><th style="width:25%">Kuantiti</th></tr>
+                        <tr><td>1.</td><td>Komputer Riba (Mesra Alam / Hijau)</td><td style="font-weight:bold; font-size:14px;">3</td></tr>
+                    </table>
+                    
+                    <p style="font-size:12px; margin-bottom:50px; text-align:justify;">Dimaklumkan juga bahawa dengan pengesahan kerja-kerja pemasangan dan pengujian ini, proses sewaan bagi 3 unit peranti ini akan berkuatkuasa mematuhi tempoh 63 bulan yang ditetapkan Kerajaan.</p>
+                    
+                    <div style="font-size:12px; position:relative; margin-bottom: 60px;">
+                        <div class="signature-scribble" style="top:-35px;">Wafi</div>
+                        <div class="stamp-blue" style="border-color:#b91c1c; color:#b91c1c; position:absolute; top:-10px; left: 200px;">ANTARAGRAFIK SYSTEMS SDN BHD<br>PASUKAN WAFI (ZON TANGKAK)</div>
+                        <div style="width: 45%; border-bottom: 1px dotted #000; margin-bottom:5px; height:20px;"></div>
+                        <p style="font-weight:bold;">(Tandatangan dan Cop Syarikat)</p>
+                        <p style="position:absolute; right: 15%; top:25px;" class="sign-date">Tarikh: 10 APRIL 2026</p>
+                    </div>
+
+                    <div style="font-size:12px; border: 2px solid #1e293b; padding:30px; position:relative; background:#f8fafc; border-radius:8px;">
+                        <p style="font-weight:900; text-decoration:underline; margin-bottom:15px; font-size:13px;">PENGESAHAN KETUA JABATAN / GURU BESAR</p>
+                        <p style="margin-bottom:60px; text-align:justify; line-height:1.6;">Dengan ini adalah disahkan bahawa ke-3 unit komputer riba seperti yang dinyatakan di Jadual di atas telah dipasang, diuji dan ditauliahkan dengan sempurna pada <strong>10 APRIL 2026</strong>. Saya mengesahkan maklumat ini adalah benar.</p>
+                        
+                        <div class="signature-scribble" style="top:130px; font-size: 34px;">Tan Yun Sze</div>
+                        <div class="stamp-purple" style="position:absolute; bottom:60px; left:250px;">TAN YUN SZE<br>GURU BESAR<br>SJK(C) NAN HWA</div>
+                        <div class="stamp-round" style="right:50px; bottom:40px; transform: rotate(-8deg);"><div class="stamp-round-inner">SJK(C)<br>NAN HWA<br>★<br>JOHOR</div></div>
+                        
+                        <div style="width: 55%; border-bottom: 1px dotted #000; margin-bottom:5px; height:20px;"></div>
+                        <p style="font-weight:bold;">(Tandatangan Ketua Jabatan/ Pegawai Yang Diberi Kuasa)</p>
+                        <p style="margin-top:15px;" class="sign-date">Tarikh: 10 APRIL 2026</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Surat Kuasa -->
+        <div id="tab-surat" class="tab-content" role="tabpanel">
+            <div class="document-wrapper">
+                <div class="a4-page">
+                    <div style="display: flex; align-items: center; border-bottom: 3px solid #0f172a; padding-bottom: 20px; margin-bottom: 30px;">
+                        <div style="margin-left: 10px; flex:1; text-align:center;">
+                            <h2 style="font-size:22px; margin:0; color:#0f172a; font-weight:900; letter-spacing: 1px;">SJK(C) NAN HWA</h2>
+                            <p style="font-size:14px; margin:5px 0 0 0;">Bukit Kangkar, 84400 Sungai Mati, Tangkak, Johor Darul Ta'zim.</p>
+                            <p style="font-size:13px; margin:0; color: #475569;">Kod Sekolah: JBC9013 | Tel: 06-9756502 | E-mel: jbc9013@moe.edu.my</p>
+                        </div>
+                    </div>
+                    
+                    <div style="font-size: 14px; line-height: 1.8; text-align: justify; font-family: 'Arial', sans-serif; padding: 0 20px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 30px;">
+                            <p>Ruj. Kami: SJKCNH.100-1/1 Jld.4 ( 05 )</p>
+                            <p>Tarikh: <strong>08 April 2026</strong></p>
+                        </div>
+                        
+                        <p style="margin-bottom:25px;">
+                            <strong>Kepada:</strong><br>
+                            Guru Penolong Kanan Pentadbiran (GPK 1)<br>
+                            SJK(C) Nan Hwa, Tangkak.
+                        </p>
+                        
+                        <p style="font-weight:bold; text-decoration:underline; margin-bottom:20px; text-transform: uppercase; font-size:15px;">
+                            PERWAKILAN KUASA MENGESAHKAN DOKUMEN PROJEK SEWAAN KOMPUTER RIBA GURU FASA 2 (63 BULAN) KPM
+                        </p>
+                        
+                        <p>Dengan hormatnya perkara di atas dirujuk.</p>
+                        
+                        <p>2. &nbsp;&nbsp;&nbsp;&nbsp;Memandangkan saya tidak dapat hadir bertugas atas urusan rasmi pada tarikh jangkaan penghantaran peranti (<strong>10 April 2026</strong>), saya dengan ini memberi <strong>kuasa penuh</strong> kepada Tuan/Puan untuk bertindak mewakili Ketua Jabatan / Guru Besar bagi menandatangani dokumen berikut:</p>
+                        
+                        <ul style="margin-left: 50px; margin-bottom: 20px; margin-top: 10px;">
+                            <li><strong>Sijil Akuan Penerimaan (SAP) - Item 6</strong></li>
+                            <li><strong>Sijil Pengujian dan Pentauliahan (SPP)</strong></li>
+                            <li><strong>Dokumen Delivery Order (DO) Syarikat</strong></li>
+                        </ul>
+                        
+                        <p>3. &nbsp;&nbsp;&nbsp;&nbsp;Sebagai mematuhi Arahan Perbendaharaan dan SOP KPM, perwakilan ini adalah sah kerana gred jawatan Tuan/Puan (GPK) adalah lebih tinggi daripada Pegawai Penerima (Item 5). Sila gunakan <span style="font-weight:bold; text-decoration:underline;">Cop Jawatan Hakiki</span> Tuan/Puan berserta <span style="font-weight:bold; text-decoration:underline;">Cop Bulat Sekolah</span> dengan pen berdakwat hitam.</p>
+                        
+                        <p style="margin-top:50px;">Saya yang menjalankan amanah,</p>
+                        <div style="height: 90px; position:relative;">
+                            <div class="signature-scribble" style="top:15px; font-size:32px;">Tan Yun Sze</div>
+                        </div>
+                        <p><strong>(TAN YUN SZE)</strong><br>Guru Besar<br>SJK(C) Nan Hwa, Tangkak.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for W1H Explanations -->
+    <div class="modal-overlay" id="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title"></div>
+                <div style="display:flex; gap:12px;">
+                    <button class="btn" id="read-section-btn" onclick="readModal()" aria-label="Baca penerangan fungsi">🗣️ Baca Maklumat</button>
+                    <button class="btn btn-alert" onclick="closeModal()" style="border-radius:50%; width:44px; height:44px; justify-content:center; padding:0;" aria-label="Tutup paparan">✖</button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Live Region for Screen Readers -->
+    <div aria-live="assertive" class="sr-only" id="sr-announcer"></div>
+
+    <script>
+        // Data derived directly from PDF cross-referencing
+        const roleData =[
+            {
+                id: "guru-besar", icon: "👑", title: "1. Guru Besar (Pn. Tan Yun Sze)", desc: "Pengesah Dokumen (Item 6)",
+                w1h: {
+                    who: "Puan Tan Yun Sze (Guru Besar / Ketua Jabatan SJKC Nan Hwa). Tel: 012-9874699",
+                    what: "Bertanggungjawab MUTLAK menandatangani ruangan 'Disahkan Oleh' (Item 6) pada dokumen SAP dan SPP bagi 3 unit komputer.",
+                    when: "Pada tarikh penghantaran/pemasangan (Sasaran: 10 April 2026, Jumaat).",
+                    where: "Pejabat Sekolah SJKC Nan Hwa.",
+                    why: "Tanpa pengesahan Ketua Jabatan, KPM tidak akan meluluskan bayaran pajakan kepada pihak kontraktor Antaragrafik.",
+                    how: "Wajib menggunakan <span class='hl-red'>PEN DAKWAT HITAM</span>. Turunkan tandatangan, Cop Jawatan (Guru Besar), dan <span class='hl-green'>COP BULAT SEKOLAH</span>."
+                }
+            },
+            {
+                id: "guru-ict", icon: "💻", title: "2. Guru ICT (En. Ong Yi Rong)", desc: "Pegawai Penerima (Item 5)",
+                w1h: {
+                    who: "Cikgu Ong Yi Rong (Guru Penyelaras ICT SJKC Nan Hwa). Tel: 013-8184911",
+                    what: "Bertindak sebagai Pegawai Penerima Utama bagi 3 unit peranti baru.",
+                    when: "Sewaktu Pasukan Wafi tiba pada pagi tarikh serahan.",
+                    where: "Ruang penerimaan (Pejabat / Bilik ICT).",
+                    why: "Untuk menyemak secara fizikal dan teknikal ketulenan, kelancaran Windows, dan memastikan kuantiti tepat (3 Unit).",
+                    how: "Kira 3 unit. Jika cukup, tandatangan Item 5 (SAP). Gunakan Pen Dakwat Hitam dan WAJIB letak <span class='hl-green'>COP BULAT SEKOLAH</span> di sebelah cop nama."
+                }
+            },
+            {
+                id: "gpk-wakil", icon: "⭐", title: "3. Penolong Kanan (GPK)", desc: "Pengesah Sandaran (Backup)",
+                w1h: {
+                    who: "GPK 1 / GPK HEM / GPK Kokurikulum SJKC Nan Hwa.",
+                    what: "Mewakili Guru Besar menandatangani ruangan Item 6 JIKA Guru Besar tiada di sekolah.",
+                    when: "Hanya pada waktu kecemasan atau ketiadaan rasmi GB pada hari penghantaran.",
+                    where: "Pejabat SJKC Nan Hwa.",
+                    why: "Bagi mengelakkan kelewatan logistik Pasukan Wafi ke sekolah lain di Zon Tangkak.",
+                    how: "Pangkat GPK mesti LEBIH TINGGI dari Penerima (Cikgu Ong). Mesti sedia <span class='hl-green'>Surat Perwakilan Kuasa</span>. Jangan guna cop 'Pemangku'. Wajib guna Cop Bulat Sekolah."
+                }
+            },
+            {
+                id: "kakitangan-akp", icon: "📑", title: "4. Staf Pejabat (PT)", desc: "Penerima Simpanan",
+                w1h: {
+                    who: "Pembantu Tadbir (Perkeranian/Operasi) SJKC Nan Hwa.",
+                    what: "Boleh bertindak sebagai Pegawai Penerima (Item 5) JIKA Cikgu Ong Yi Rong tiada.",
+                    when: "Waktu ketibaan Pasukan Wafi.",
+                    where: "Kaunter Pejabat Sekolah.",
+                    why: "Memastikan ada penerima yang sah taraf jawatannya mengikut pekeliling KPM.",
+                    how: "Kira kotak pastikan ada 3 unit tepat. (Pembantu Operasi / PAP / Pengawal dilarang menerima dokumen)."
+                }
+            },
+            {
+                id: "pengawal", icon: "👮", title: "5. Pengawal Keselamatan", desc: "Kawalan Logistik",
+                w1h: {
+                    who: "Pengawal Keselamatan Bertugas SJKC Nan Hwa.",
+                    what: "Menyaring kemasukan kenderaan Pasukan Wafi.",
+                    when: "Sepanjang tempoh projek pembekalan/pemasangan (April 2026).",
+                    where: "Pintu Pagar Utama SJKC Nan Hwa.",
+                    why: "Keselamatan aset dari ancaman sindiket kecurian terancang.",
+                    how: "<span class='hl-red'>DILARANG TANDATANGAN DO/SAP</span>. Hanya lapor ketibaan kepada Pejabat dan rekod nombor plat kenderaan."
+                }
+            },
+            {
+                id: "guru-pengguna", icon: "👩‍🏫", title: "6. Guru Pengguna", desc: "End User (Sewa Milik)",
+                w1h: {
+                    who: "Tiga (3) orang guru SJKC Nan Hwa yang diperuntukkan laptop ini.",
+                    what: "Menggunakan peranti untuk kegunaan Pengajaran & Pembelajaran (PdP) harian.",
+                    when: "Sepanjang tempoh sewaan 63 Bulan.",
+                    where: "Premis SJKC Nan Hwa (Boleh dibawa pulang jika ada kebenaran rasmi GB).",
+                    why: "Ini adalah projek 'Lease to Own' (Sewa Milik). Pemilikan beralih selepas 63 bulan.",
+                    how: "Jaga elok-elok. Jika rosak (bukan kecuaian), buat aduan di Sistem ISD. Kecuaian peribadi (e.g. tertinggal di kedai makan) akan dipertanggungjawabkan kepada guru."
+                }
+            }
+        ];
+
+        // Audio & TTS Engine
+        const AudioContextAPI = window.AudioContext || window.webkitAudioContext;
+        let audioCtx, isAudioOn = true, isTTSOn = true, msVoice = null;
+
+        function initAudio() {
+            if(!audioCtx) {
+                try { audioCtx = new AudioContextAPI(); } catch(e) { console.warn("Web Audio API not supported", e); }
+            }
+            if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            document.getElementById('audio-toggle').innerText = isAudioOn ? "🔊 Kesan Bunyi: ON" : "🔇 Kesan Bunyi: OFF";
+            playTone(600, 'sine', 0.1);
+        }
+
+        function toggleTTS() {
+            isTTSOn = !isTTSOn;
+            document.getElementById('tts-toggle').innerText = isTTSOn ? "🗣️ Pembaca AI: ON" : "🤐 Pembaca AI: OFF";
+            if(window.speechSynthesis) window.speechSynthesis.cancel();
+            playTone(700, 'sine', 0.1);
+        }
+
+        function playTone(f, type, d) {
+            if(!isAudioOn || !audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = type; osc.connect(g); g.connect(audioCtx.destination);
+                osc.frequency.value = f;
+                g.gain.setValueAtTime(0, audioCtx.currentTime);
+                g.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+                osc.start(); osc.stop(audioCtx.currentTime + d);
+            } catch(e) {}
+        }
+
+        function playAlert() {
+            initAudio();
+            if(isAudioOn) { 
+                playTone(400, 'sawtooth', 0.3); 
+                setTimeout(()=>playTone(500, 'sawtooth', 0.3), 300); 
+            }
+            let msg = "Amaran Mandatori! Pegawai Penerima dan Pengesah mesti individu berbeza. Cop bulat sekolah adalah wajib di atas borang SAP dan SPP. Cecair pemadam tidak dibenarkan.";
+            document.getElementById('sr-announcer').innerText = msg;
+            speakText(msg);
+            alert("🚨 PERATURAN MANDATORI KPM (0 ERROR):\n\n1. PEGAWAI PENERIMA & PENGESAH MESTI ORANG BERBEZA.\n2. COP BULAT SEKOLAH ADALAH WAJIB.\n3. LIQUID PAPER DILARANG SAMA SEKALI.\n4. GUNA PEN DAKWAT HITAM SAHAJA.\n\nKuantiti SJKC Nan Hwa: 3 UNIT.");
+        }
+
+        // Voice Loading (Cross Browser Support)
+        function loadVoices() {
+            if(!window.speechSynthesis) return;
+            let voices = window.speechSynthesis.getVoices();
+            msVoice = voices.find(v => v.lang === 'ms-MY' && v.name.includes('Google')) || 
+                      voices.find(v => v.lang === 'ms-MY') || 
+                      voices.find(v => v.lang === 'id-ID') || 
+                      voices.find(v => v.lang === 'en-US');
+        }
+        if(window.speechSynthesis) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+            setTimeout(loadVoices, 100);
+        }
+
+        function speakText(html) {
+            if(!isTTSOn || !window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            let text = html.replace(/<[^>]+>/g, '').replace(/[\u{1F600}-\u{1F6FF}\u{1F300}-\u{1F5FF}\u{2600}-\u{26FF}⚠️🛑🚫]/gu, '');
+            let u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ms-MY'; 
+            u.rate = 0.95;
+            u.pitch = 1.05;
+            if(msVoice) u.voice = msVoice;
+            window.speechSynthesis.speak(u);
+        }
+
+        // Generate Role Grid dynamically
+        const grid = document.getElementById('role-grid');
+        roleData.forEach(r => {
+            let c = document.createElement('div');
+            c.className = 'role-card'; 
+            c.tabIndex = 0;
+            c.setAttribute('role', 'button');
+            c.setAttribute('aria-label', `Lihat tanggungjawab untuk ${r.title}`);
+            c.innerHTML = `<div class="role-icon-lg">${r.icon}</div><div class="role-title">${r.title}</div><div class="role-desc">${r.desc}</div>`;
+            c.onclick = () => openModal(r);
+            c.onmouseenter = () => playTone(440, 'sine', 0.1);
+            c.onkeydown = (e) => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openModal(r); } };
+            grid.appendChild(c);
+        });
+
+        // Modal Handlers
+        const modal = document.getElementById('modal-overlay');
+        const mTitle = document.getElementById('modal-title');
+        const mBody = document.getElementById('modal-body');
+        let curRole = null;
+        let lastFocused;
+
+        function openModal(r) {
+            initAudio(); 
+            playTone(523.25, 'sine', 0.15); setTimeout(()=>playTone(659.25, 'sine', 0.2), 150);
+            lastFocused = document.activeElement;
+            curRole = r;
+            mTitle.innerHTML = `${r.icon} ${r.title}`;
+            mBody.innerHTML = `
+                <div class="w1h-card"><div class="w1h-badge">SIAPA</div><div class="w1h-text">${r.w1h.who}</div></div>
+                <div class="w1h-card"><div class="w1h-badge">APA</div><div class="w1h-text">${r.w1h.what}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--warning); color:#fff;">BILA</div><div class="w1h-text">${r.w1h.when}</div></div>
+                <div class="w1h-card"><div class="w1h-badge">DI MANA</div><div class="w1h-text">${r.w1h.where}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--secondary); color:#fff;">MENGAPA</div><div class="w1h-text">${r.w1h.why}</div></div>
+                <div class="w1h-card"><div class="w1h-badge" style="background:var(--danger); color:#fff;">CARA</div><div class="w1h-text">${r.w1h.how}</div></div>
+            `;
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            let srText = `Penerangan bagi ${r.title} dipaparkan.`;
+            document.getElementById('sr-announcer').innerText = srText;
+            if(isTTSOn) readModal();
+            document.getElementById('read-section-btn').focus();
+        }
+
+        function closeModal() {
+            playTone(400, 'sine', 0.1);
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            if(window.speechSynthesis) window.speechSynthesis.cancel();
+            curRole = null;
+            if(lastFocused) lastFocused.focus();
+        }
+
+        function readModal() {
+            if(!curRole) return;
+            let r = curRole.w1h;
+            let text = `Tugas: ${curRole.title}. Siapa? ${r.who}. Apa tugasnya? ${r.what}. Bila? ${r.when}. Di mana? ${r.where}. Mengapa? ${r.why}. Bagaimana caranya? ${r.how}.`;
+            document.getElementById('sr-announcer').innerText = text;
+            speakText(text);
+        }
+
+        // Tab Switching Logic
+        function showTab(id, btn) {
+            initAudio(); 
+            playTone(880, 'square', 0.1);
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            document.getElementById(id).classList.add('active');
+            
+            document.getElementById('sr-announcer').innerText = `Menukar paparan ke ${btn.innerText}`;
+        }
+
+        // Events
+        document.addEventListener('click', initAudio, {once:true});
+        document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('active')) closeModal(); });
+        modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+
+    </script>
+</body>
+</html>
